@@ -87,7 +87,7 @@
 ## Сборка STL и проверка
 
 ```bash
-./build.sh                      # экспорт всех STL (OpenSCAD ≥ 2021.01), 10–15 мин
+./build.sh                      # экспорт всех STL (OpenSCAD ≥ 2021.01), ~10 мин
 pip install trimesh manifold3d rtree numpy scipy networkx matplotlib shapely
 python3 tools/verify.py stl     # проверка геометрии
 python3 tools/section_plot.py stl preview/section.png
