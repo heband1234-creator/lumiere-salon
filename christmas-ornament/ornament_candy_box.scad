@@ -400,7 +400,7 @@ module place_cap() { translate([0, 0, seat_z]) children(); }
 if (part == "body")              translate([0, 0, -z_bot]) body();
 else if (part == "lid")          translate([0, 0, -split_z]) lid();
 else if (part == "cap")          cap();
-else if (part == "lid_with_cap") translate([0, 0, -split_z]) union() { lid(); place_cap() cap(); }
+else if (part == "lid_with_cap") translate([0, 0, -split_z]) union() { lid(); translate([0, 0, -0.3]) place_cap() cap(); }  // -0.3: сплавить с крышкой
 else if (part == "plate_lid_cap") {  // крышка + шапочка на одном столе 180x180
     translate([-20, 0, -split_z]) lid();
     translate([ 52, 0, 0]) cap();
