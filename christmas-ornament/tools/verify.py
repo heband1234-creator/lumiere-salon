@@ -21,7 +21,7 @@ import manifold3d as mf
 R, WALL, SPLIT_Z = 43.0, 2.0, -6.0
 BASE_D, MAX_OH = 28.0, 50.0
 CAP_SEAT_D = 28.0
-LOCK_DEG = 35.0
+LOCK_DEG = 30.0
 th = math.radians(90 - MAX_OH)
 z_sw, r_sw = -R * math.cos(th), R * math.sin(th)
 Z_BOT = z_sw - (r_sw - BASE_D / 2) / math.tan(math.radians(MAX_OH))

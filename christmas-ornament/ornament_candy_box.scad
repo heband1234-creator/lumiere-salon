@@ -42,10 +42,12 @@ lug_w_deg       = 15;     // угловая ширина выступа
 lug_depth       = 1.0;    // насколько выступ торчит наружу
 lug_h           = 3.0;    // высота выступа (вкл. фаску 45° снизу)
 lug_z0          = 2.5;    // нижний край выступа над плоскостью разъёма
-lock_deg        = 35;     // угол поворота при закрывании
-slot_clear_deg  = 1.5;    // угловой зазор в пазах
+lock_deg        = 30;     // угол поворота при закрывании
+slot_clear_deg  = 1.5;    // угловой зазор в пазах (упор)
+entry_clear_deg = 3.0;    // доп. зазор входных пазов — крышка легко находит вход
+lead_in         = 1.2;    // заходная фаска 45° на кромке крышки, мм
 detent          = true;   // щелчок-фиксатор в закрытом положении
-detent_h        = 0.5;    // высота бугорка фиксатора (интерференция = detent_h - clearance)
+detent_h        = 0.35;   // высота бугорка фиксатора (интерференция = detent_h - clearance): лёгкий щелчок
 detent_w        = 1.4;    // ширина бугорка, мм
 
 /* [Облегчение крышки] */
@@ -257,8 +259,8 @@ module entry_profile() {
 module bayonet_slots() {
     for (a = lug_angles) {
         e0 = a - lock_deg - slot_clear_deg;
-        rotate([0, 0, e0])
-            rotate_extrude(angle = lug_w_deg + 2*slot_clear_deg, $fn = 360)
+        rotate([0, 0, e0 - entry_clear_deg])
+            rotate_extrude(angle = lug_w_deg + 2*slot_clear_deg + 2*entry_clear_deg, $fn = 360)
                 entry_profile();
         rotate([0, 0, e0])
             rotate_extrude(angle = lock_deg + lug_w_deg + 2*slot_clear_deg, $fn = 360)
@@ -363,6 +365,10 @@ module lid_shell() {
         lid_cavity();
         bayonet_slots();
         seam_vgroove();
+        // заходная фаска на кромке: крышка сама центрируется на горловине
+        rotate_extrude($fn = $fn)
+            polygon([[bore_r - 0.01, split_z - 1], [bore_r + lead_in + 1, split_z - 1],
+                     [bore_r - 0.01, split_z + lead_in]]);
     }
     intersection() {
         detent_bumps();
