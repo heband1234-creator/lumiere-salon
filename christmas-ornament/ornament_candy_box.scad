@@ -48,6 +48,10 @@ detent          = true;   // щелчок-фиксатор в закрытом �
 detent_h        = 0.5;    // высота бугорка фиксатора (интерференция = detent_h - clearance)
 detent_w        = 1.4;    // ширина бугорка, мм
 
+/* [Облегчение крышки] */
+lid_hollow         = true;  // кольцевая выемка под куполом крышки (стенка 2 мм вместо сплошного конуса)
+lid_inner_overhang = 50;    // макс. нависание потолка выемки, ° от вертикали (45–55)
+
 /* [Шапочка и ушко] */
 cap_seat_d      = 28;     // диаметр плоской площадки под шапочку
 cap_d           = 25;     // диаметр шапочки
@@ -311,15 +315,23 @@ module body() {
 // ДЕТАЛЬ 2: крышка
 // ---------------------------------------------------------------------
 module lid_cavity() {
-    zb = split_z + joint_h;
+    zb = split_z + joint_h;          // верх посадочного пояса
+    c  = zb + bore_r;                // центральный конус 45°: z = c - r
+    // кольцевая выемка под куполом: потолок = сфера до нависания lid_inner_overhang,
+    // выше — конус 45°, расширяющийся вверх (z = r + k)
+    z_ov = Ri * sin(lid_inner_overhang);
+    k    = z_ov - Ri * cos(lid_inner_overhang);
     union() {
         translate([0, 0, split_z - 1]) cylinder(r = bore_r, h = joint_h + 1 + eps);
-        // потолок: конус 45° (печать без поддержки), маленькая площадка сверху
+        rotate_extrude($fn = $fn)
         intersection() {
-            translate([0, 0, zb - eps])
-                cylinder(r1 = bore_r, r2 = 0, h = bore_r);
-            sphere(r = Ri);
-            zslab(zb - 1, cone_apex_max);
+            circle(r = Ri);
+            translate([0, zb - eps]) square([Ri + 1, cone_apex_max - zb + eps]);
+            union() {
+                polygon([[0, zb - 1], [c - zb + 1, zb - 1], [0, c]]);
+                if (lid_hollow)
+                    polygon([[0, zb - 1], [Ri + 1, zb - 1], [Ri + 1, Ri + 1 + k], [0, k]]);
+            }
         }
     }
 }

@@ -119,8 +119,10 @@ def wall_along(mesh, dirs):
     for dvec in dirs:
         locs, _, _ = mesh.ray.intersects_location([[0, 0, 0]], [dvec])
         if len(locs) >= 2:
-            dd = np.linalg.norm(locs, axis=1)
-            res.append(dd.max() - dd.min())
+            dd = np.sort(np.linalg.norm(locs, axis=1))
+            dd = dd[np.concatenate([[True], np.diff(dd) > 0.02])]  # дубли на рёбрах
+            if len(dd) >= 2:
+                res.append(dd[-1] - dd[-2])  # внешняя стенка: последний вход → выход
     return [x for x in res if x]
 thins = []
 for name, mesh, lat_rng in (("корпус", body, (-55, -14)), ("крышка", lid, (14, 60))):
