@@ -121,8 +121,10 @@ def wall_along(mesh, dirs):
         if len(locs) >= 2:
             dd = np.sort(np.linalg.norm(locs, axis=1))
             dd = dd[np.concatenate([[True], np.diff(dd) > 0.02])]  # дубли на рёбрах
-            if len(dd) >= 2:
-                res.append(dd[-1] - dd[-2])  # внешняя стенка: последний вход → выход
+            # внешняя оболочка: первый вход не глубже R - wall - 0.5 и следующий за ним выход
+            k = np.searchsorted(dd, R - WALL - 0.5)
+            if k + 1 < len(dd):
+                res.append(dd[k + 1] - dd[k])
     return [x for x in res if x]
 thins = []
 for name, mesh, lat_rng in (("корпус", body, (-55, -14)), ("крышка", lid, (14, 60))):
